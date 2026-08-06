@@ -17,6 +17,28 @@ import '../widgets/status_badge.dart';
 /// button someone taps by mistake.
 const _defaultKeyId = 0;
 
+String _toHex(Uint8List bytes) =>
+    bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
+/// Accepts either 64 hex characters or base64 for a 32-byte key. Returns
+/// null if the text doesn't parse to exactly 32 bytes either way.
+Uint8List? _parseKeyBytes(String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return null;
+  try {
+    if (RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(trimmed)) {
+      return Uint8List.fromList(List.generate(
+        32,
+        (i) => int.parse(trimmed.substring(i * 2, i * 2 + 2), radix: 16),
+      ));
+    }
+    final decoded = base64Decode(trimmed);
+    return decoded.length == 32 ? decoded : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 class SetupScreen extends StatefulWidget {
   const SetupScreen({super.key, required this.keyStorage});
 
@@ -32,10 +54,20 @@ class _SetupScreenState extends State<SetupScreen> {
   bool _hasManualKey = false;
   Uint8List? _publicKeyBytes;
 
+  final _importSeedController = TextEditingController();
+  final _importManualKeyController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    _importSeedController.dispose();
+    _importManualKeyController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -103,6 +135,69 @@ class _SetupScreenState extends State<SetupScreen> {
     return result ?? false;
   }
 
+  /// Shared "here's a secret, handle it carefully" bottom sheet used by
+  /// both key exports. Shows the hex value selectable + a copy button,
+  /// behind an explicit warning tap.
+  Future<void> _showExportedSecret({
+    required String title,
+    required String warning,
+    required Uint8List bytes,
+  }) async {
+    final proceed = await _confirm(
+      title: title,
+      message: warning,
+    );
+    if (!proceed || !mounted) return;
+
+    final hex = _toHex(bytes);
+    await showAppBottomSheet<void>(
+      context,
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: AppColors.titleText,
+            ),
+          ),
+          const SizedBox(height: spacingSm),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(spacingSm),
+            decoration: BoxDecoration(
+              color: AppColors.pageBackground,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SelectableText(
+              hex,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            ),
+          ),
+          const SizedBox(height: spacingSm),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: hex));
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  behavior: SnackBarBehavior.floating,
+                  content: Text('Copied — paste it into the other device\'s Import dialog'),
+                ));
+              },
+              icon: const Icon(Icons.copy_rounded),
+              label: const Text('Copy'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _generateEd25519() async {
     final hadKey = _hasEd25519;
     if (hadKey) {
@@ -123,6 +218,55 @@ class _SetupScreenState extends State<SetupScreen> {
     await _refresh();
   }
 
+  Future<void> _exportEd25519Seed() async {
+    final seed = await widget.keyStorage.loadEd25519SeedBytes();
+    if (seed == null || !mounted) return;
+    await _showExportedSecret(
+      title: 'Signing key seed',
+      warning:
+          'This reveals your private signing key. Only share it with '
+          'another PDO device you personally trust, through a secure '
+          'channel (not SMS/email/chat/cloud notes). Anyone who gets '
+          'this value can forge trial licenses that EMPOWER will accept '
+          'as genuine. Use this only to set up a second PDO device that '
+          'should share this exact key.',
+      bytes: seed,
+    );
+  }
+
+  Future<void> _importEd25519() async {
+    final seed = _parseKeyBytes(_importSeedController.text);
+    if (seed == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          'Could not parse seed — expected 32 bytes as 64 hex characters '
+          'or base64.',
+        ),
+      ));
+      return;
+    }
+    final hadKey = _hasEd25519;
+    if (hadKey) {
+      final ok = await _confirm(
+        title: 'Replace signing key?',
+        message:
+            'A signing key already exists. Importing this one will replace '
+            'it for all future issuances. Make sure this is the intended '
+            'shared keypair — the whole point of importing is for this '
+            'device to match every other PDO device using the same key.',
+      );
+      if (!ok) return;
+    }
+    await widget.keyStorage.importEd25519KeyPair(
+      seed: seed,
+      keyId: _defaultKeyId,
+    );
+    _importSeedController.clear();
+    await _refresh();
+  }
+
   Future<void> _generateManualKey() async {
     final hadKey = _hasManualKey;
     if (hadKey) {
@@ -140,6 +284,50 @@ class _SetupScreenState extends State<SetupScreen> {
     await _refresh();
   }
 
+  Future<void> _exportManualKey() async {
+    final keyBytes = await widget.keyStorage.loadManualCodeKeyBytes();
+    if (keyBytes == null || !mounted) return;
+    await _showExportedSecret(
+      title: 'Manual-code key',
+      warning:
+          'This reveals the manual-code secret. Only share it with '
+          'another PDO device you personally trust, through a secure '
+          'channel. Anyone who gets this value can forge manual codes '
+          'that EMPOWER will accept as genuine. Use this only to set up '
+          'a second PDO device that should share this exact key.',
+      bytes: keyBytes,
+    );
+  }
+
+  Future<void> _importManualKey() async {
+    final keyBytes = _parseKeyBytes(_importManualKeyController.text);
+    if (keyBytes == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          'Could not parse key — expected 32 bytes as 64 hex characters '
+          'or base64.',
+        ),
+      ));
+      return;
+    }
+    final hadKey = _hasManualKey;
+    if (hadKey) {
+      final ok = await _confirm(
+        title: 'Replace manual-code key?',
+        message:
+            'A manual-code key already exists. Importing this one will '
+            'replace it for all future manual codes. Make sure this is '
+            'the intended shared key.',
+      );
+      if (!ok) return;
+    }
+    await widget.keyStorage.importManualCodeKey(keyBytes: keyBytes);
+    _importManualKeyController.clear();
+    await _refresh();
+  }
+
   void _copyPublicKey() {
     final bytes = _publicKeyBytes;
     if (bytes == null) return;
@@ -148,6 +336,61 @@ class _SetupScreenState extends State<SetupScreen> {
       const SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text('Public key copied (base64)'),
+      ),
+    );
+  }
+
+  Future<void> _showImportDialog({
+    required String title,
+    required TextEditingController controller,
+    required VoidCallback onImport,
+  }) async {
+    await showAppBottomSheet<void>(
+      context,
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: AppColors.titleText,
+            ),
+          ),
+          const SizedBox(height: spacingMd),
+          TextField(
+            controller: controller,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Key (32 bytes)',
+              helperText: '64 hex characters, or base64 — paste the value '
+                  'exported from the other PDO device',
+            ),
+          ),
+          const SizedBox(height: spacingLg),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: spacingSm),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    onImport();
+                  },
+                  child: const Text('Import'),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -164,6 +407,36 @@ class _SetupScreenState extends State<SetupScreen> {
       body: ListView(
         padding: const EdgeInsets.all(spacingMd),
         children: [
+          Container(
+            padding: const EdgeInsets.all(spacingSm),
+            margin: const EdgeInsets.only(bottom: spacingMd),
+            decoration: BoxDecoration(
+              color: AppColors.warningBackground,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.warningBorder),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline_rounded,
+                    size: 16, color: AppColors.warningText),
+                const SizedBox(width: spacingXs),
+                Expanded(
+                  child: Text(
+                    'Multiple PDO devices must share the SAME keys to all '
+                    'issue codes EMPOWER accepts. Generate once on one '
+                    'device, then use Export/Import on every other device '
+                    '— don\'t tap Generate on each one separately.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.warningText,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           SectionCard(
             icon: Icons.vpn_key_rounded,
             title: 'Ed25519 signing key',
@@ -214,11 +487,33 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ],
                 const SizedBox(height: spacingMd),
-                FilledButton.icon(
-                  onPressed: _generateEd25519,
-                  icon: const Icon(Icons.autorenew_rounded),
-                  label: Text(
-                      _hasEd25519 ? 'Regenerate keypair' : 'Generate keypair'),
+                Wrap(
+                  spacing: spacingSm,
+                  runSpacing: spacingSm,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: _generateEd25519,
+                      icon: const Icon(Icons.autorenew_rounded),
+                      label: Text(_hasEd25519
+                          ? 'Regenerate keypair'
+                          : 'Generate keypair'),
+                    ),
+                    if (_hasEd25519)
+                      OutlinedButton.icon(
+                        onPressed: _exportEd25519Seed,
+                        icon: const Icon(Icons.ios_share_rounded),
+                        label: const Text('Export seed'),
+                      ),
+                    OutlinedButton.icon(
+                      onPressed: () => _showImportDialog(
+                        title: 'Import Ed25519 seed',
+                        controller: _importSeedController,
+                        onImport: _importEd25519,
+                      ),
+                      icon: const Icon(Icons.download_rounded),
+                      label: const Text('Import seed'),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -272,12 +567,33 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
                 const SizedBox(height: spacingMd),
-                FilledButton.icon(
-                  onPressed: _generateManualKey,
-                  icon: const Icon(Icons.autorenew_rounded),
-                  label: Text(_hasManualKey
-                      ? 'Regenerate manual-code key'
-                      : 'Generate manual-code key'),
+                Wrap(
+                  spacing: spacingSm,
+                  runSpacing: spacingSm,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: _generateManualKey,
+                      icon: const Icon(Icons.autorenew_rounded),
+                      label: Text(_hasManualKey
+                          ? 'Regenerate manual-code key'
+                          : 'Generate manual-code key'),
+                    ),
+                    if (_hasManualKey)
+                      OutlinedButton.icon(
+                        onPressed: _exportManualKey,
+                        icon: const Icon(Icons.ios_share_rounded),
+                        label: const Text('Export key'),
+                      ),
+                    OutlinedButton.icon(
+                      onPressed: () => _showImportDialog(
+                        title: 'Import manual-code key',
+                        controller: _importManualKeyController,
+                        onImport: _importManualKey,
+                      ),
+                      icon: const Icon(Icons.download_rounded),
+                      label: const Text('Import key'),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -83,6 +83,15 @@ class KeyStorageService {
     return base64Decode(b64);
   }
 
+  /// Raw 32-byte seed, for exporting to another PDO device that should
+  /// share this same keypair (see importEd25519KeyPair). Handle with
+  /// the same care as the private key itself — this IS the private key.
+  Future<Uint8List?> loadEd25519SeedBytes() async {
+    final b64 = await _storage.read(key: _ed25519SeedKey);
+    if (b64 == null) return null;
+    return base64Decode(b64);
+  }
+
   Future<int> loadEd25519KeyId() async {
     final s = await _storage.read(key: _ed25519KeyIdKey);
     return s == null ? 0 : int.parse(s);
@@ -107,10 +116,32 @@ class KeyStorageService {
     );
   }
 
+  /// Imports an existing 32-byte manual-code key (e.g. shared from
+  /// another PDO device) instead of generating a fresh one.
+  Future<void> importManualCodeKey({required Uint8List keyBytes}) async {
+    if (keyBytes.length != 32) {
+      throw ArgumentError.value(
+          keyBytes.length, 'keyBytes.length', 'must be 32 bytes');
+    }
+    await _storage.write(
+      key: _manualCodeKeyKey,
+      value: base64Encode(keyBytes),
+    );
+  }
+
   Future<SecretKey?> loadManualCodeKey() async {
     final b64 = await _storage.read(key: _manualCodeKeyKey);
     if (b64 == null) return null;
     return SecretKey(base64Decode(b64));
+  }
+
+  /// Raw 32-byte manual-code key, for exporting to another PDO device
+  /// that should share this same key. This IS the secret whose
+  /// confidentiality the manual-code path depends on.
+  Future<Uint8List?> loadManualCodeKeyBytes() async {
+    final b64 = await _storage.read(key: _manualCodeKeyKey);
+    if (b64 == null) return null;
+    return base64Decode(b64);
   }
 
   Future<void> deleteManualCodeKey() async {
