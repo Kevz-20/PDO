@@ -23,6 +23,14 @@ class ResultScreen extends StatelessWidget {
   final String? qrString;
   final String? manualCode;
 
+  static const darkBg = Color(0xFF0a0e16);
+  static const darkPanel = Color(0xFF131a29);
+  static const darkBorder = Color(0xFF232e46);
+  static const lightText = Color(0xFFEAEDF5);
+  static const mutedText = Color(0xFF8a93ac);
+  static const cyan = Color(0xFF4fe0c8);
+  static const green = Color(0xFF4fd88a);
+
   Future<void> _shareQr(BuildContext context) async {
     final data = qrString;
     if (data == null) return;
@@ -67,66 +75,307 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = DateFormat.yMMMd().add_jm().format(issuedAt.toLocal());
+    final isQr = qrString != null;
+    final methodLabel = isQr ? 'QR CODE' : 'MANUAL CODE';
+    final accentColor = isQr ? cyan : green;
+    final expiryDate =
+        issuedAt.add(Duration(days: trialDays));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('License issued')),
+      backgroundColor: darkBg,
+      appBar: AppBar(
+        title: const Text(
+          'License issued',
+          style: TextStyle(color: lightText, fontWeight: FontWeight.w600),
+        ),
+        backgroundColor: darkBg,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: lightText),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(spacingMd),
           child: Column(
             children: [
-              // Hero summary card
+              // Professional result card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(spacingMd),
+                padding: const EdgeInsets.all(spacingLg),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.heroGradientStart, AppColors.heroGradientEnd],
-                  ),
+                  color: darkPanel,
+                  border: Border.all(color: darkBorder),
                   borderRadius: BorderRadius.circular(cardRadius),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x332D5BE3),
-                      blurRadius: 24,
-                      offset: Offset(0, 10),
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
-                child: Row(
+                child: Column(
                   children: [
+                    // Badge
                     Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: const BoxDecoration(
-                        color: Colors.white24,
-                        shape: BoxShape.circle,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: spacingMd,
+                        vertical: spacingSm,
                       ),
-                      child: const Icon(Icons.check_rounded,
-                          color: Colors.white, size: 22),
+                      decoration: BoxDecoration(
+                        color: accentColor.withOpacity(0.14),
+                        border: Border.all(
+                          color: accentColor.withOpacity(0.3),
+                        ),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        methodLabel,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: accentColor,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
                     ),
-                    const SizedBox(width: spacingMd),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '$trialDays-day trial license',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
+                    const SizedBox(height: spacingLg),
+
+                    // QR or Manual Code Display
+                    if (isQr) ...[
+                      Container(
+                        width: 184,
+                        height: 184,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: cyan.withOpacity(0.35),
+                              blurRadius: 34,
+                              offset: const Offset(0, 14),
                             ),
+                            BoxShadow(
+                              color: cyan.withOpacity(0.25),
+                              blurRadius: 0,
+                            ),
+                          ],
+                        ),
+                        child: QrImageView(
+                          data: qrString!,
+                          version: QrVersions.auto,
+                          gapless: true,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: Colors.black,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Issued $dateStr',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: spacingMd,
+                          vertical: spacingLg,
+                        ),
+                        decoration: BoxDecoration(
+                          color: green.withOpacity(0.12),
+                          border: Border.all(
+                            color: green.withOpacity(0.4),
+                            strokeAlign: BorderSide.strokeAlignOutside,
+                            style: BorderStyle.solid,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          manualCode!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: 'JetBrains Mono',
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 4,
+                            color: green,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: spacingLg),
+
+                    // Title and subtitle
+                    Text(
+                      '$trialDays-day trial',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: lightText,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Issued ${DateFormat.yMMMd().add_jm().format(issuedAt.toLocal())}',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: mutedText,
+                      ),
+                    ),
+                    const SizedBox(height: spacingLg),
+
+                    // Metadata grid
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: darkBorder),
+                        borderRadius: BorderRadius.circular(controlRadius),
+                      ),
+                      child: Column(
+                        children: [
+                          // Row 1
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.all(spacingMd),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      right: BorderSide(color: darkBorder),
+                                      bottom: BorderSide(color: darkBorder),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'TRIAL LENGTH',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: mutedText,
+                                          letterSpacing: 1,
+                                        ),
+                                      ),
+                                      const SizedBox(height: spacingSm),
+                                      Text(
+                                        '$trialDays days',
+                                        style: const TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: lightText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.all(spacingMd),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      bottom: BorderSide(color: darkBorder),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'ISSUE DATE',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: mutedText,
+                                          letterSpacing: 1,
+                                        ),
+                                      ),
+                                      const SizedBox(height: spacingSm),
+                                      Text(
+                                        DateFormat.yMMMd().format(issuedAt),
+                                        style: const TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: lightText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          // Row 2
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.all(spacingMd),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      right: BorderSide(color: darkBorder),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'EXPIRES',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: mutedText,
+                                          letterSpacing: 1,
+                                        ),
+                                      ),
+                                      const SizedBox(height: spacingSm),
+                                      Text(
+                                        DateFormat.yMMMd()
+                                            .format(expiryDate),
+                                        style: const TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: lightText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.all(spacingMd),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'METHOD',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: mutedText,
+                                          letterSpacing: 1,
+                                        ),
+                                      ),
+                                      const SizedBox(height: spacingSm),
+                                      Text(
+                                        isQr ? 'QR Code' : 'Manual',
+                                        style: const TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: lightText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -134,75 +383,27 @@ class ResultScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: spacingXl),
-              if (qrString != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(spacingLg),
-                  decoration: appCardDecoration(),
-                  child: QrImageView(
-                    data: qrString!,
-                    version: QrVersions.auto,
-                    size: 240,
-                    gapless: true,
-                    // Pure black (not the navy brand color) — QR scanners
-                    // key off luminance contrast, and this code has to
-                    // scan reliably on low-end phones in poor lighting,
-                    // so maximum contrast wins over brand-color purity here.
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: Colors.black,
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: spacingLg),
-                const Text(
-                  'Have the member scan this in the EMPOWER app to activate '
-                  'the trial.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.subtitleText, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: spacingLg),
+              const SizedBox(height: spacingLg),
+
+              // Action buttons
+              if (isQr) ...[
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () => _shareQr(context),
-                    icon: const Icon(Icons.ios_share_rounded),
+                    icon: const Icon(Icons.share_rounded),
                     label: const Text('Share / Save / Print'),
-                  ),
-                ),
-              ],
-              if (manualCode != null) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: spacingMd,
-                    vertical: spacingLg,
-                  ),
-                  decoration: appCardDecoration(),
-                  child: Text(
-                    manualCode!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                      color: AppColors.titleText,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: cyan,
+                      foregroundColor: const Color(0xFF0a0e16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(controlRadius),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: spacingMd),
-                const Text(
-                  'Have the member type this into the EMPOWER app to '
-                  'activate the trial.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.subtitleText, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: spacingLg),
+              ] else ...[
                 Row(
                   children: [
                     Expanded(
@@ -210,23 +411,42 @@ class ResultScreen extends StatelessWidget {
                         onPressed: () => _copyManualCode(context),
                         icon: const Icon(Icons.copy_rounded),
                         label: const Text('Copy'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: green,
+                          side: const BorderSide(color: darkBorder),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(controlRadius),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: spacingSm),
                     Expanded(
                       child: FilledButton.icon(
                         onPressed: () => _shareManualCode(context),
-                        icon: const Icon(Icons.ios_share_rounded),
+                        icon: const Icon(Icons.share_rounded),
                         label: const Text('Share'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: green,
+                          foregroundColor: const Color(0xFF0a0e16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(controlRadius),
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ],
-              const SizedBox(height: spacingLg),
+              const SizedBox(height: spacingMd),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Done'),
+                child: const Text(
+                  'Back',
+                  style: TextStyle(color: cyan),
+                ),
               ),
             ],
           ),

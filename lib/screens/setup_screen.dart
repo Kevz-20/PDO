@@ -49,6 +49,15 @@ class SetupScreen extends StatefulWidget {
 }
 
 class _SetupScreenState extends State<SetupScreen> {
+  static const darkBg = Color(0xFF0a0e16);
+  static const darkPanel = Color(0xFF131a29);
+  static const darkBorder = Color(0xFF232e46);
+  static const lightText = Color(0xFFEAEDF5);
+  static const mutedText = Color(0xFF8a93ac);
+  static const cyan = Color(0xFF4fe0c8);
+  static const amber = Color(0xFFf5a93f);
+  static const green = Color(0xFF4fd88a);
+
   bool _loading = true;
   bool _hasEd25519 = false;
   bool _hasManualKey = false;
@@ -97,18 +106,19 @@ class _SetupScreenState extends State<SetupScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: AppColors.titleText,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: lightText,
             ),
           ),
           const SizedBox(height: spacingSm),
           Text(
             message,
             style: const TextStyle(
-              color: AppColors.subtitleText,
+              color: mutedText,
               fontWeight: FontWeight.w500,
-              height: 1.4,
+              height: 1.55,
+              fontSize: 13,
             ),
           ),
           const SizedBox(height: spacingLg),
@@ -117,6 +127,10 @@ class _SetupScreenState extends State<SetupScreen> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context, false),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: lightText,
+                    side: const BorderSide(color: darkBorder),
+                  ),
                   child: const Text('Cancel'),
                 ),
               ),
@@ -124,6 +138,10 @@ class _SetupScreenState extends State<SetupScreen> {
               Expanded(
                 child: FilledButton(
                   onPressed: () => Navigator.pop(context, true),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: cyan,
+                    foregroundColor: darkBg,
+                  ),
                   child: const Text('Continue'),
                 ),
               ),
@@ -159,38 +177,79 @@ class _SetupScreenState extends State<SetupScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: AppColors.titleText,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: lightText,
             ),
           ),
           const SizedBox(height: spacingSm),
+          Text(
+            'Copy this value now. It will not be shown again unless you export it a second time.',
+            style: const TextStyle(
+              fontSize: 13,
+              color: mutedText,
+              height: 1.55,
+            ),
+          ),
+          const SizedBox(height: spacingMd),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(spacingSm),
+            padding: const EdgeInsets.all(spacingMd),
             decoration: BoxDecoration(
-              color: AppColors.pageBackground,
-              borderRadius: BorderRadius.circular(12),
+              color: darkBg,
+              border: Border.all(color: darkBorder),
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: SelectableText(
-              hex,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                    color: mutedText,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+                const SizedBox(height: spacingMd),
+                SelectableText(
+                  hex,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    color: lightText,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: spacingSm),
+          const SizedBox(height: spacingMd),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: hex));
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  behavior: SnackBarBehavior.floating,
-                  content: Text('Copied — paste it into the other device\'s Import dialog'),
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    backgroundColor: darkPanel,
+                    content: const Text(
+                      'Copied — paste it into the other device\'s Import dialog',
+                      style: TextStyle(color: lightText),
+                    ),
+                  ),
+                );
               },
               icon: const Icon(Icons.copy_rounded),
               label: const Text('Copy'),
+              style: FilledButton.styleFrom(
+                backgroundColor: cyan,
+                foregroundColor: darkBg,
+              ),
             ),
           ),
         ],
@@ -238,13 +297,16 @@ class _SetupScreenState extends State<SetupScreen> {
     final seed = _parseKeyBytes(_importSeedController.text);
     if (seed == null) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          'Could not parse seed — expected 32 bytes as 64 hex characters '
-          'or base64.',
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: darkPanel,
+          content: const Text(
+            'Could not parse seed — expected 32 bytes as 64 hex characters or base64.',
+            style: TextStyle(color: lightText),
+          ),
         ),
-      ));
+      );
       return;
     }
     final hadKey = _hasEd25519;
@@ -303,13 +365,16 @@ class _SetupScreenState extends State<SetupScreen> {
     final keyBytes = _parseKeyBytes(_importManualKeyController.text);
     if (keyBytes == null) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          'Could not parse key — expected 32 bytes as 64 hex characters '
-          'or base64.',
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: darkPanel,
+          content: const Text(
+            'Could not parse key — expected 32 bytes as 64 hex characters or base64.',
+            style: TextStyle(color: lightText),
+          ),
         ),
-      ));
+      );
       return;
     }
     final hadKey = _hasManualKey;
@@ -333,9 +398,13 @@ class _SetupScreenState extends State<SetupScreen> {
     if (bytes == null) return;
     Clipboard.setData(ClipboardData(text: base64Encode(bytes)));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Public key copied (base64)'),
+        backgroundColor: darkPanel,
+        content: const Text(
+          'Public key copied (base64)',
+          style: TextStyle(color: lightText),
+        ),
       ),
     );
   }
@@ -354,19 +423,44 @@ class _SetupScreenState extends State<SetupScreen> {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: AppColors.titleText,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: lightText,
+            ),
+          ),
+          const SizedBox(height: spacingMd),
+          Text(
+            'Paste the 32-byte value exported from another device.',
+            style: const TextStyle(
+              fontSize: 13,
+              color: mutedText,
+              height: 1.55,
             ),
           ),
           const SizedBox(height: spacingMd),
           TextField(
             controller: controller,
             maxLines: 3,
-            decoration: const InputDecoration(
+            style: const TextStyle(color: lightText),
+            decoration: InputDecoration(
               labelText: 'Key (32 bytes)',
-              helperText: '64 hex characters, or base64 — paste the value '
-                  'exported from the other PDO device',
+              labelStyle: const TextStyle(color: mutedText),
+              helperText: '64 hex characters, or base64 — paste the value exported from the other PDO device',
+              helperMaxLines: 2,
+              filled: true,
+              fillColor: darkBg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(11),
+                borderSide: const BorderSide(color: darkBorder),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(11),
+                borderSide: const BorderSide(color: darkBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(11),
+                borderSide: const BorderSide(color: cyan),
+              ),
             ),
           ),
           const SizedBox(height: spacingLg),
@@ -375,6 +469,10 @@ class _SetupScreenState extends State<SetupScreen> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: lightText,
+                    side: const BorderSide(color: darkBorder),
+                  ),
                   child: const Text('Cancel'),
                 ),
               ),
@@ -385,6 +483,10 @@ class _SetupScreenState extends State<SetupScreen> {
                     Navigator.pop(context);
                     onImport();
                   },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: cyan,
+                    foregroundColor: darkBg,
+                  ),
                   child: const Text('Import'),
                 ),
               ),
@@ -398,205 +500,269 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return Scaffold(
+        backgroundColor: darkBg,
+        body: const Center(
+          child: CircularProgressIndicator(color: cyan),
+        ),
+      );
     }
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Setup')),
-      body: ListView(
-        padding: const EdgeInsets.all(spacingMd),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(spacingSm),
-            margin: const EdgeInsets.only(bottom: spacingMd),
-            decoration: BoxDecoration(
-              color: AppColors.warningBackground,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.warningBorder),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.info_outline_rounded,
-                    size: 16, color: AppColors.warningText),
-                const SizedBox(width: spacingXs),
-                Expanded(
-                  child: Text(
-                    'Multiple PDO devices must share the SAME keys to all '
-                    'issue codes EMPOWER accepts. Generate once on one '
-                    'device, then use Export/Import on every other device '
-                    '— don\'t tap Generate on each one separately.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.warningText,
-                      height: 1.4,
-                    ),
-                  ),
+      backgroundColor: darkBg,
+      appBar: AppBar(
+        title: const Text(
+          'Setup',
+          style: TextStyle(color: lightText, fontWeight: FontWeight.w600),
+        ),
+        backgroundColor: darkBg,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: lightText),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(spacingMd),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: spacingSm),
+
+              // Ed25519 Card
+              _buildKeyCard(
+                title: 'Ed25519 signing key',
+                subtitle: 'Used for QR code license signing',
+                isConfigured: _hasEd25519,
+                iconColor: cyan,
+                icon: Icons.vpn_key_rounded,
+                onGenerate: _generateEd25519,
+                onExport: _exportEd25519Seed,
+                onImport: () => _showImportDialog(
+                  title: 'Import Ed25519 seed',
+                  controller: _importSeedController,
+                  onImport: _importEd25519,
                 ),
-              ],
-            ),
+                publicKeyDisplay: _hasEd25519 && _publicKeyBytes != null
+                    ? base64Encode(_publicKeyBytes!)
+                    : null,
+                onCopyPublicKey: _copyPublicKey,
+              ),
+              const SizedBox(height: spacingMd),
+
+              // Manual-code Card
+              _buildKeyCard(
+                title: 'Manual-code key',
+                subtitle: 'Used for typed manual code signing',
+                isConfigured: _hasManualKey,
+                iconColor: amber,
+                icon: Icons.dialpad_rounded,
+                onGenerate: _generateManualKey,
+                onExport: _exportManualKey,
+                onImport: () => _showImportDialog(
+                  title: 'Import manual-code key',
+                  controller: _importManualKeyController,
+                  onImport: _importManualKey,
+                ),
+                isManualKey: true,
+              ),
+            ],
           ),
-          SectionCard(
-            icon: Icons.vpn_key_rounded,
-            title: 'Ed25519 signing key',
-            trailing: StatusBadge(ready: _hasEd25519),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _hasEd25519
-                      ? 'Configured.'
-                      : 'QR licenses cannot be issued until a keypair '
-                          'exists.',
-                  style: TextStyle(color: colorScheme.onSurfaceVariant),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKeyCard({
+    required String title,
+    required String subtitle,
+    required bool isConfigured,
+    required Color iconColor,
+    required IconData icon,
+    required VoidCallback onGenerate,
+    required VoidCallback onExport,
+    required VoidCallback onImport,
+    String? publicKeyDisplay,
+    VoidCallback? onCopyPublicKey,
+    bool isManualKey = false,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: darkPanel,
+        border: Border.all(color: darkBorder),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsets.all(spacingLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: iconColor.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                if (_publicKeyBytes != null) ...[
-                  const SizedBox(height: spacingMd),
-                  Text(
-                    'Public key (base64) — give this to the EMPOWER app '
-                    'team to hardcode as the verification constant:',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: spacingSm),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(spacingSm),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: SelectableText(
-                      base64Encode(_publicKeyBytes!),
+                child: Icon(icon, color: iconColor, size: 19),
+              ),
+              const SizedBox(width: spacingMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
                       style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 13,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                        color: lightText,
                       ),
                     ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: mutedText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Status badge
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                decoration: BoxDecoration(
+                  color: isConfigured
+                      ? cyan.withOpacity(0.14)
+                      : darkBorder,
+                  border: Border.all(
+                    color: isConfigured
+                        ? cyan.withOpacity(0.3)
+                        : darkBorder,
                   ),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  isConfigured ? 'CONFIGURED' : 'NOT CONFIGURED',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: isConfigured ? cyan : mutedText,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: spacingLg),
+
+              const SizedBox(height: spacingLg),
+
+              // Public key display (Ed25519 only)
+          if (publicKeyDisplay != null) ...[
+            Container(
+              padding: const EdgeInsets.all(spacingMd),
+              decoration: BoxDecoration(
+                color: darkBg,
+                border: Border.all(color: darkBorder),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              margin: const EdgeInsets.only(bottom: spacingMd),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'PUBLIC KEY (BASE64)',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1,
+                      color: mutedText,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                  const SizedBox(height: spacingMd),
+                  SelectableText(
+                    publicKeyDisplay,
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 12,
+                      color: lightText,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: spacingMd),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: _copyPublicKey,
-                      icon: const Icon(Icons.copy_rounded, size: 18),
+                    child: FilledButton.icon(
+                      onPressed: onCopyPublicKey,
+                      icon: const Icon(Icons.copy_rounded, size: 14),
                       label: const Text('Copy'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: darkBorder,
+                        foregroundColor: mutedText,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: spacingMd,
+                          vertical: spacingSm,
+                        ),
+                      ),
                     ),
                   ),
                 ],
-                const SizedBox(height: spacingMd),
-                Wrap(
-                  spacing: spacingSm,
-                  runSpacing: spacingSm,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: _generateEd25519,
-                      icon: const Icon(Icons.autorenew_rounded),
-                      label: Text(_hasEd25519
-                          ? 'Regenerate keypair'
-                          : 'Generate keypair'),
-                    ),
-                    if (_hasEd25519)
-                      OutlinedButton.icon(
-                        onPressed: _exportEd25519Seed,
-                        icon: const Icon(Icons.ios_share_rounded),
-                        label: const Text('Export seed'),
-                      ),
-                    OutlinedButton.icon(
-                      onPressed: () => _showImportDialog(
-                        title: 'Import Ed25519 seed',
-                        controller: _importSeedController,
-                        onImport: _importEd25519,
-                      ),
-                      icon: const Icon(Icons.download_rounded),
-                      label: const Text('Import seed'),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: spacingMd),
-          SectionCard(
-            icon: Icons.dialpad_rounded,
-            title: 'Manual-code key',
-            iconColor: AppColors.success,
-            trailing: StatusBadge(ready: _hasManualKey),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _hasManualKey
-                      ? 'Configured.'
-                      : 'Manual (typed) codes cannot be issued until this '
-                          'key exists.',
-                  style: TextStyle(color: colorScheme.onSurfaceVariant),
+          ],
+
+          // Action buttons
+          Wrap(
+            spacing: spacingSm,
+            runSpacing: spacingSm,
+            children: [
+              FilledButton.icon(
+                onPressed: onGenerate,
+                icon: const Icon(Icons.add_rounded, size: 14),
+                label: Text(
+                  isConfigured ? 'Regenerate' : 'Generate ${isManualKey ? 'key' : 'keypair'}',
                 ),
-                const SizedBox(height: spacingSm),
-                Container(
-                  padding: const EdgeInsets.all(spacingSm),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.info_outline_rounded,
-                          size: 16, color: AppColors.subtitleText),
-                      const SizedBox(width: spacingXs),
-                      Expanded(
-                        child: Text(
-                          'Weaker than the Ed25519 key above: it must also '
-                          'live inside the EMPOWER app, and unlike a public '
-                          'key it is a real secret a determined reverse '
-                          'engineer could extract. Manual codes resist '
-                          'casual tampering/guessing, not reverse '
-                          'engineering — see ManualCodeCodec for the full '
-                          'tradeoff.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colorScheme.onSurfaceVariant,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                    ],
+                style: FilledButton.styleFrom(
+                  backgroundColor: isManualKey ? amber : cyan,
+                  foregroundColor: darkBg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                const SizedBox(height: spacingMd),
-                Wrap(
-                  spacing: spacingSm,
-                  runSpacing: spacingSm,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: _generateManualKey,
-                      icon: const Icon(Icons.autorenew_rounded),
-                      label: Text(_hasManualKey
-                          ? 'Regenerate manual-code key'
-                          : 'Generate manual-code key'),
+              ),
+              if (isConfigured)
+                OutlinedButton.icon(
+                  onPressed: onExport,
+                  icon: const Icon(Icons.share_rounded, size: 14),
+                  label: Text('Export ${isManualKey ? 'key' : 'seed'}'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: lightText,
+                    side: const BorderSide(color: darkBorder),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    if (_hasManualKey)
-                      OutlinedButton.icon(
-                        onPressed: _exportManualKey,
-                        icon: const Icon(Icons.ios_share_rounded),
-                        label: const Text('Export key'),
-                      ),
-                    OutlinedButton.icon(
-                      onPressed: () => _showImportDialog(
-                        title: 'Import manual-code key',
-                        controller: _importManualKeyController,
-                        onImport: _importManualKey,
-                      ),
-                      icon: const Icon(Icons.download_rounded),
-                      label: const Text('Import key'),
-                    ),
-                  ],
+                  ),
                 ),
-              ],
-            ),
+              OutlinedButton.icon(
+                onPressed: onImport,
+                icon: const Icon(Icons.download_rounded, size: 14),
+                label: Text('Import ${isManualKey ? 'key' : 'seed'}'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: lightText,
+                  side: const BorderSide(color: darkBorder),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -55,8 +55,11 @@ class _HomeShellState extends State<HomeShell> {
     ];
 
     return Scaffold(
+      backgroundColor: const Color(0xFF0a0e16),
       body: IndexedStack(index: _tabIndex, children: tabs),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: const Color(0xFF131a29),
+        indicatorColor: const Color(0xFF4fe0c8).withOpacity(0.15),
         selectedIndex: _tabIndex,
         onDestinationSelected: (index) => setState(() {
           _tabIndex = index;
