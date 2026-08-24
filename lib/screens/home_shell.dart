@@ -3,16 +3,20 @@ import 'package:flutter/material.dart';
 import '../services/key_storage_service.dart';
 import '../services/license_issuer_service.dart';
 import '../services/license_log_service.dart';
+import '../services/theme_controller.dart';
 import 'history_screen.dart';
 import 'issue_screen.dart';
+import 'settings_screen.dart';
 import 'setup_screen.dart';
 
 /// Top-level shell: a bottom nav bar switching between issuing a new
-/// license, browsing the local history log, and the setup/keys screen.
-/// Services are constructed once here and threaded down, so all tabs
-/// share the same DB/secure-storage handles.
+/// license, browsing the local history log, the setup/keys screen, and
+/// app settings. Services are constructed once here and threaded down,
+/// so all tabs share the same DB/secure-storage handles.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
+  const HomeShell({super.key, required this.themeController});
+
+  final ThemeController themeController;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -52,14 +56,14 @@ class _HomeShellState extends State<HomeShell> {
       _visitedTabs.contains(2)
           ? SetupScreen(keyStorage: _keyStorage)
           : const SizedBox.shrink(),
+      _visitedTabs.contains(3)
+          ? SettingsScreen(themeController: widget.themeController)
+          : const SizedBox.shrink(),
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0a0e16),
       body: IndexedStack(index: _tabIndex, children: tabs),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xFF131a29),
-        indicatorColor: const Color(0xFF4fe0c8).withOpacity(0.15),
         selectedIndex: _tabIndex,
         onDestinationSelected: (index) => setState(() {
           _tabIndex = index;
@@ -83,6 +87,10 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(Icons.vpn_key_rounded),
             label: 'Setup',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_rounded),
+            label: 'Settings',
           ),
         ],
       ),

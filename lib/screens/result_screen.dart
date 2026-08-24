@@ -23,14 +23,6 @@ class ResultScreen extends StatelessWidget {
   final String? qrString;
   final String? manualCode;
 
-  static const darkBg = Color(0xFF0a0e16);
-  static const darkPanel = Color(0xFF131a29);
-  static const darkBorder = Color(0xFF232e46);
-  static const lightText = Color(0xFFEAEDF5);
-  static const mutedText = Color(0xFF8a93ac);
-  static const cyan = Color(0xFF4fe0c8);
-  static const green = Color(0xFF4fd88a);
-
   Future<void> _shareQr(BuildContext context) async {
     final data = qrString;
     if (data == null) return;
@@ -75,6 +67,15 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final darkPanel = palette.panel;
+    final darkBorder = palette.border;
+    final lightText = palette.textPrimary;
+    final mutedText = palette.textMuted;
+    final cyan = palette.accent;
+    final onCyan = palette.onAccent;
+    final green = palette.accentGreen;
+
     final isQr = qrString != null;
     final methodLabel = isQr ? 'QR CODE' : 'MANUAL CODE';
     final accentColor = isQr ? cyan : green;
@@ -82,16 +83,8 @@ class ResultScreen extends StatelessWidget {
         issuedAt.add(Duration(days: trialDays));
 
     return Scaffold(
-      backgroundColor: darkBg,
       appBar: AppBar(
-        title: const Text(
-          'License issued',
-          style: TextStyle(color: lightText, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: darkBg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: lightText),
+        title: const Text('License issued'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -108,7 +101,7 @@ class ResultScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(cardRadius),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 20,
                       offset: const Offset(0, 6),
                     ),
@@ -123,9 +116,9 @@ class ResultScreen extends StatelessWidget {
                         vertical: spacingSm,
                       ),
                       decoration: BoxDecoration(
-                        color: accentColor.withOpacity(0.14),
+                        color: accentColor.withValues(alpha: 0.14),
                         border: Border.all(
-                          color: accentColor.withOpacity(0.3),
+                          color: accentColor.withValues(alpha: 0.3),
                         ),
                         borderRadius: BorderRadius.circular(99),
                       ),
@@ -152,12 +145,12 @@ class ResultScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: cyan.withOpacity(0.35),
+                              color: cyan.withValues(alpha: 0.35),
                               blurRadius: 34,
                               offset: const Offset(0, 14),
                             ),
                             BoxShadow(
-                              color: cyan.withOpacity(0.25),
+                              color: cyan.withValues(alpha: 0.25),
                               blurRadius: 0,
                             ),
                           ],
@@ -184,9 +177,9 @@ class ResultScreen extends StatelessWidget {
                           vertical: spacingLg,
                         ),
                         decoration: BoxDecoration(
-                          color: green.withOpacity(0.12),
+                          color: green.withValues(alpha: 0.12),
                           border: Border.all(
-                            color: green.withOpacity(0.4),
+                            color: green.withValues(alpha: 0.4),
                             strokeAlign: BorderSide.strokeAlignOutside,
                             style: BorderStyle.solid,
                           ),
@@ -195,7 +188,7 @@ class ResultScreen extends StatelessWidget {
                         child: Text(
                           manualCode!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'JetBrains Mono',
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
@@ -210,7 +203,7 @@ class ResultScreen extends StatelessWidget {
                     // Title and subtitle
                     Text(
                       '$trialDays-day trial',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: lightText,
@@ -219,7 +212,7 @@ class ResultScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Issued ${DateFormat.yMMMd().add_jm().format(issuedAt.toLocal())}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         color: mutedText,
                       ),
@@ -252,7 +245,7 @@ class ResultScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         'TRIAL LENGTH',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
                                           color: mutedText,
@@ -262,7 +255,7 @@ class ResultScreen extends StatelessWidget {
                                       const SizedBox(height: spacingSm),
                                       Text(
                                         '$trialDays days',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14.5,
                                           fontWeight: FontWeight.w600,
                                           color: lightText,
@@ -286,7 +279,7 @@ class ResultScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         'ISSUE DATE',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
                                           color: mutedText,
@@ -296,7 +289,7 @@ class ResultScreen extends StatelessWidget {
                                       const SizedBox(height: spacingSm),
                                       Text(
                                         DateFormat.yMMMd().format(issuedAt),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14.5,
                                           fontWeight: FontWeight.w600,
                                           color: lightText,
@@ -325,7 +318,7 @@ class ResultScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         'EXPIRES',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
                                           color: mutedText,
@@ -336,7 +329,7 @@ class ResultScreen extends StatelessWidget {
                                       Text(
                                         DateFormat.yMMMd()
                                             .format(expiryDate),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14.5,
                                           fontWeight: FontWeight.w600,
                                           color: lightText,
@@ -355,7 +348,7 @@ class ResultScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         'METHOD',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w600,
                                           color: mutedText,
@@ -365,7 +358,7 @@ class ResultScreen extends StatelessWidget {
                                       const SizedBox(height: spacingSm),
                                       Text(
                                         isQr ? 'QR Code' : 'Manual',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14.5,
                                           fontWeight: FontWeight.w600,
                                           color: lightText,
@@ -395,7 +388,7 @@ class ResultScreen extends StatelessWidget {
                     label: const Text('Share / Save / Print'),
                     style: FilledButton.styleFrom(
                       backgroundColor: cyan,
-                      foregroundColor: const Color(0xFF0a0e16),
+                      foregroundColor: onCyan,
                       shape: RoundedRectangleBorder(
                         borderRadius:
                             BorderRadius.circular(controlRadius),
@@ -413,7 +406,7 @@ class ResultScreen extends StatelessWidget {
                         label: const Text('Copy'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: green,
-                          side: const BorderSide(color: darkBorder),
+                          side: BorderSide(color: darkBorder),
                           shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(controlRadius),
@@ -429,7 +422,7 @@ class ResultScreen extends StatelessWidget {
                         label: const Text('Share'),
                         style: FilledButton.styleFrom(
                           backgroundColor: green,
-                          foregroundColor: const Color(0xFF0a0e16),
+                          foregroundColor: palette.onAccentGreen,
                           shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(controlRadius),
@@ -443,7 +436,7 @@ class ResultScreen extends StatelessWidget {
               const SizedBox(height: spacingMd),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
+                child: Text(
                   'Back',
                   style: TextStyle(color: cyan),
                 ),

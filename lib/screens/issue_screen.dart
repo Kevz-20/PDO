@@ -29,6 +29,16 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
   bool _submitting = false;
   bool _showCustomError = false;
 
+  Color get darkPanel => context.palette.panel;
+  Color get darkBorder => context.palette.border;
+  Color get surfaceSunken => context.palette.surfaceSunken;
+  Color get lightText => context.palette.textPrimary;
+  Color get mutedText => context.palette.textMuted;
+  Color get cyan => context.palette.accent;
+  Color get onCyan => context.palette.onAccent;
+  Color get amber => context.palette.accentAmber;
+  Color get danger => context.palette.danger;
+
   @override
   void initState() {
     super.initState();
@@ -119,24 +129,9 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    const darkBg = Color(0xFF0a0e16);
-    const darkPanel = Color(0xFF131a29);
-    const darkBorder = Color(0xFF232e46);
-    const lightText = Color(0xFFEAEDF5);
-    const mutedText = Color(0xFF8a93ac);
-    const cyan = Color(0xFF4fe0c8);
-
     return Scaffold(
-      backgroundColor: darkBg,
       appBar: AppBar(
-        title: const Text(
-          'Issue Trial License',
-          style: TextStyle(color: lightText, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: darkBg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: lightText),
+        title: const Text('Issue Trial License'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -216,9 +211,9 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                           child: Container(
                             padding: const EdgeInsets.all(spacingMd),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFf5a93f).withOpacity(0.14),
+                              color: amber.withValues(alpha: 0.14),
                               border: Border.all(
-                                color: const Color(0xFFf5a93f).withOpacity(0.3),
+                                color: amber.withValues(alpha: 0.3),
                               ),
                               borderRadius:
                                   BorderRadius.circular(controlRadius),
@@ -226,18 +221,18 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.info_outline_rounded,
                                   size: 18,
-                                  color: Color(0xFFf5a93f),
+                                  color: amber,
                                 ),
                                 const SizedBox(width: spacingSm),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Manual codes resist casual tampering but are not as cryptographically robust as QR codes. Use only when a camera isn\'t available.',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Color(0xFFe8c088),
+                                      color: mutedText,
                                       height: 1.5,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -261,8 +256,8 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                   child: FilledButton(
                     onPressed: _submitting ? null : _handleGeneratePress,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF4fe0c8),
-                      foregroundColor: const Color(0xFF0a0e16),
+                      backgroundColor: cyan,
+                      foregroundColor: onCyan,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(controlRadius),
                       ),
@@ -272,14 +267,12 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const SizedBox(
+                              SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Color(0xFF0a0e16),
-                                  ),
+                                  valueColor: AlwaysStoppedAnimation<Color>(onCyan),
                                 ),
                               ),
                               const SizedBox(width: spacingSm),
@@ -319,12 +312,6 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
     required IconData icon,
     required Widget child,
   }) {
-    const darkPanel = Color(0xFF131a29);
-    const darkBorder = Color(0xFF232e46);
-    const lightText = Color(0xFFEAEDF5);
-    const mutedText = Color(0xFF8a93ac);
-    const cyan = Color(0xFF4fe0c8);
-
     return Container(
       decoration: BoxDecoration(
         color: darkPanel,
@@ -332,7 +319,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
         borderRadius: BorderRadius.circular(cardRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -350,7 +337,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: cyan.withOpacity(0.15),
+                    color: cyan.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -365,7 +352,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                   children: [
                     Text(
                       index,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: mutedText,
@@ -374,7 +361,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                     ),
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: lightText,
@@ -393,12 +380,6 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
   }
 
   Widget _buildPresetButton(int days) {
-    const cyan = Color(0xFF4fe0c8);
-    const darkBorder = Color(0xFF232e46);
-    const darkBg = Color(0xFF0d1220);
-    const lightText = Color(0xFFEAEDF5);
-    const mutedText = Color(0xFF8a93ac);
-
     final isSelected = !_useCustomDays && _selectedPreset == days;
     return GestureDetector(
       onTap: () => _setPreset(days),
@@ -408,7 +389,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
           vertical: spacingSm,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? cyan.withOpacity(0.14) : darkBg,
+          color: isSelected ? cyan.withValues(alpha: 0.14) : surfaceSunken,
           border: Border.all(
             color: isSelected ? cyan : darkBorder,
             width: isSelected ? 2 : 1,
@@ -442,13 +423,6 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
   }
 
   Widget _buildCustomInput() {
-    const cyan = Color(0xFF4fe0c8);
-    const darkBorder = Color(0xFF232e46);
-    const darkBg = Color(0xFF0d1220);
-    const lightText = Color(0xFFEAEDF5);
-    const mutedText = Color(0xFF8a93ac);
-    const danger = Color(0xFFff6b6b);
-
     return GestureDetector(
       onTap: () {
         setState(() => _useCustomDays = true);
@@ -459,7 +433,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
           vertical: spacingSm,
         ),
         decoration: BoxDecoration(
-          color: _useCustomDays ? darkBg : Colors.transparent,
+          color: _useCustomDays ? surfaceSunken : Colors.transparent,
           border: Border.all(
             color: _showCustomError
                 ? danger
@@ -492,12 +466,12 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                 enabled: _useCustomDays,
                 onChanged: (_) => _validateCustomInput(),
                 textAlign: TextAlign.right,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0a0e16),
+                  color: lightText,
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
                   hintText: '—',
@@ -528,19 +502,13 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
     required String title,
     required String subtitle,
   }) {
-    const cyan = Color(0xFF4fe0c8);
-    const darkBorder = Color(0xFF232e46);
-    const darkBg = Color(0xFF0d1220);
-    const lightText = Color(0xFFEAEDF5);
-    const mutedText = Color(0xFF8a93ac);
-
     final isSelected = _method == method;
     return GestureDetector(
       onTap: () => setState(() => _method = method),
       child: Container(
         padding: const EdgeInsets.all(spacingMd),
         decoration: BoxDecoration(
-          color: isSelected ? cyan.withOpacity(0.12) : darkBg,
+          color: isSelected ? cyan.withValues(alpha: 0.12) : surfaceSunken,
           border: Border.all(
             color: isSelected ? cyan : darkBorder,
             width: isSelected ? 2 : 1,
@@ -556,7 +524,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: isSelected ? cyan.withOpacity(0.15) : darkBorder,
+                    color: isSelected ? cyan.withValues(alpha: 0.15) : darkBorder,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -569,14 +537,14 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                   Container(
                     width: 18,
                     height: 18,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: cyan,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.check,
                       size: 12,
-                      color: Color(0xFF0a0e16),
+                      color: onCyan,
                     ),
                   ),
               ],
@@ -584,7 +552,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
             const SizedBox(height: spacingMd),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: lightText,
@@ -593,7 +561,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: mutedText,
                 fontWeight: FontWeight.w500,

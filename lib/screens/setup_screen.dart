@@ -6,8 +6,6 @@ import 'package:flutter/services.dart';
 import '../services/key_storage_service.dart';
 import '../theme.dart';
 import '../widgets/app_bottom_sheet.dart';
-import '../widgets/section_card.dart';
-import '../widgets/status_badge.dart';
 
 /// key_id is always 0 for now — the field exists in the payload/storage
 /// layer to support future key rotation (see LicensePayloadCodec docs),
@@ -49,14 +47,15 @@ class SetupScreen extends StatefulWidget {
 }
 
 class _SetupScreenState extends State<SetupScreen> {
-  static const darkBg = Color(0xFF0a0e16);
-  static const darkPanel = Color(0xFF131a29);
-  static const darkBorder = Color(0xFF232e46);
-  static const lightText = Color(0xFFEAEDF5);
-  static const mutedText = Color(0xFF8a93ac);
-  static const cyan = Color(0xFF4fe0c8);
-  static const amber = Color(0xFFf5a93f);
-  static const green = Color(0xFF4fd88a);
+  Color get darkBg => context.palette.scaffold;
+  Color get darkPanel => context.palette.panel;
+  Color get darkBorder => context.palette.border;
+  Color get lightText => context.palette.textPrimary;
+  Color get mutedText => context.palette.textMuted;
+  Color get cyan => context.palette.accent;
+  Color get onCyan => context.palette.onAccent;
+  Color get amber => context.palette.accentAmber;
+  Color get onAmber => context.palette.onAccentAmber;
 
   bool _loading = true;
   bool _hasEd25519 = false;
@@ -105,7 +104,7 @@ class _SetupScreenState extends State<SetupScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
               color: lightText,
@@ -114,7 +113,7 @@ class _SetupScreenState extends State<SetupScreen> {
           const SizedBox(height: spacingSm),
           Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               color: mutedText,
               fontWeight: FontWeight.w500,
               height: 1.55,
@@ -129,7 +128,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   onPressed: () => Navigator.pop(context, false),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: lightText,
-                    side: const BorderSide(color: darkBorder),
+                    side: BorderSide(color: darkBorder),
                   ),
                   child: const Text('Cancel'),
                 ),
@@ -140,7 +139,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   onPressed: () => Navigator.pop(context, true),
                   style: FilledButton.styleFrom(
                     backgroundColor: cyan,
-                    foregroundColor: darkBg,
+                    foregroundColor: onCyan,
                   ),
                   child: const Text('Continue'),
                 ),
@@ -176,7 +175,7 @@ class _SetupScreenState extends State<SetupScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
               color: lightText,
@@ -185,7 +184,7 @@ class _SetupScreenState extends State<SetupScreen> {
           const SizedBox(height: spacingSm),
           Text(
             'Copy this value now. It will not be shown again unless you export it a second time.',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               color: mutedText,
               height: 1.55,
@@ -216,7 +215,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 const SizedBox(height: spacingMd),
                 SelectableText(
                   hex,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 12,
                     color: lightText,
@@ -237,7 +236,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   SnackBar(
                     behavior: SnackBarBehavior.floating,
                     backgroundColor: darkPanel,
-                    content: const Text(
+                    content: Text(
                       'Copied — paste it into the other device\'s Import dialog',
                       style: TextStyle(color: lightText),
                     ),
@@ -248,7 +247,7 @@ class _SetupScreenState extends State<SetupScreen> {
               label: const Text('Copy'),
               style: FilledButton.styleFrom(
                 backgroundColor: cyan,
-                foregroundColor: darkBg,
+                foregroundColor: onCyan,
               ),
             ),
           ),
@@ -301,7 +300,7 @@ class _SetupScreenState extends State<SetupScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: darkPanel,
-          content: const Text(
+          content: Text(
             'Could not parse seed — expected 32 bytes as 64 hex characters or base64.',
             style: TextStyle(color: lightText),
           ),
@@ -352,11 +351,13 @@ class _SetupScreenState extends State<SetupScreen> {
     await _showExportedSecret(
       title: 'Manual-code key',
       warning:
-          'This reveals the manual-code secret. Only share it with '
-          'another PDO device you personally trust, through a secure '
-          'channel. Anyone who gets this value can forge manual codes '
-          'that EMPOWER will accept as genuine. Use this only to set up '
-          'a second PDO device that should share this exact key.',
+          'This reveals the manual-code secret. Unlike the Ed25519 key, '
+          'EMPOWER needs this exact value embedded in its own app build to '
+          'verify manual codes — hand it to whoever builds EMPOWER, the '
+          'same way you would to set up a second PDO device that should '
+          'share this key. Only share it through a secure channel (not '
+          'SMS/email/chat/cloud notes): anyone who gets this value can '
+          'forge manual codes that EMPOWER will accept as genuine.',
       bytes: keyBytes,
     );
   }
@@ -369,7 +370,7 @@ class _SetupScreenState extends State<SetupScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: darkPanel,
-          content: const Text(
+          content: Text(
             'Could not parse key — expected 32 bytes as 64 hex characters or base64.',
             style: TextStyle(color: lightText),
           ),
@@ -401,7 +402,7 @@ class _SetupScreenState extends State<SetupScreen> {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: darkPanel,
-        content: const Text(
+        content: Text(
           'Public key copied (base64)',
           style: TextStyle(color: lightText),
         ),
@@ -422,7 +423,7 @@ class _SetupScreenState extends State<SetupScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
               color: lightText,
@@ -431,7 +432,7 @@ class _SetupScreenState extends State<SetupScreen> {
           const SizedBox(height: spacingMd),
           Text(
             'Paste the 32-byte value exported from another device.',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               color: mutedText,
               height: 1.55,
@@ -441,25 +442,25 @@ class _SetupScreenState extends State<SetupScreen> {
           TextField(
             controller: controller,
             maxLines: 3,
-            style: const TextStyle(color: lightText),
+            style: TextStyle(color: lightText),
             decoration: InputDecoration(
               labelText: 'Key (32 bytes)',
-              labelStyle: const TextStyle(color: mutedText),
+              labelStyle: TextStyle(color: mutedText),
               helperText: '64 hex characters, or base64 — paste the value exported from the other PDO device',
               helperMaxLines: 2,
               filled: true,
               fillColor: darkBg,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(11),
-                borderSide: const BorderSide(color: darkBorder),
+                borderSide: BorderSide(color: darkBorder),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(11),
-                borderSide: const BorderSide(color: darkBorder),
+                borderSide: BorderSide(color: darkBorder),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(11),
-                borderSide: const BorderSide(color: cyan),
+                borderSide: BorderSide(color: cyan),
               ),
             ),
           ),
@@ -471,7 +472,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: lightText,
-                    side: const BorderSide(color: darkBorder),
+                    side: BorderSide(color: darkBorder),
                   ),
                   child: const Text('Cancel'),
                 ),
@@ -485,7 +486,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: cyan,
-                    foregroundColor: darkBg,
+                    foregroundColor: onCyan,
                   ),
                   child: const Text('Import'),
                 ),
@@ -501,24 +502,15 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return Scaffold(
-        backgroundColor: darkBg,
-        body: const Center(
+        body: Center(
           child: CircularProgressIndicator(color: cyan),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: darkBg,
       appBar: AppBar(
-        title: const Text(
-          'Setup',
-          style: TextStyle(color: lightText, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: darkBg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: lightText),
+        title: const Text('Setup'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -603,7 +595,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.14),
+                  color: iconColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, color: iconColor, size: 19),
@@ -615,7 +607,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w600,
                         color: lightText,
@@ -624,7 +616,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         color: mutedText,
                       ),
@@ -637,11 +629,11 @@ class _SetupScreenState extends State<SetupScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                 decoration: BoxDecoration(
                   color: isConfigured
-                      ? cyan.withOpacity(0.14)
+                      ? cyan.withValues(alpha: 0.14)
                       : darkBorder,
                   border: Border.all(
                     color: isConfigured
-                        ? cyan.withOpacity(0.3)
+                        ? cyan.withValues(alpha: 0.3)
                         : darkBorder,
                   ),
                   borderRadius: BorderRadius.circular(99),
@@ -661,9 +653,7 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           const SizedBox(height: spacingLg),
 
-              const SizedBox(height: spacingLg),
-
-              // Public key display (Ed25519 only)
+          // Public key display (Ed25519 only)
           if (publicKeyDisplay != null) ...[
             Container(
               padding: const EdgeInsets.all(spacingMd),
@@ -689,7 +679,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   const SizedBox(height: spacingMd),
                   SelectableText(
                     publicKeyDisplay,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 12,
                       color: lightText,
@@ -731,7 +721,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: isManualKey ? amber : cyan,
-                  foregroundColor: darkBg,
+                  foregroundColor: isManualKey ? onAmber : onCyan,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -744,7 +734,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   label: Text('Export ${isManualKey ? 'key' : 'seed'}'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: lightText,
-                    side: const BorderSide(color: darkBorder),
+                    side: BorderSide(color: darkBorder),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -756,7 +746,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 label: Text('Import ${isManualKey ? 'key' : 'seed'}'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: lightText,
-                  side: const BorderSide(color: darkBorder),
+                  side: BorderSide(color: darkBorder),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

@@ -20,13 +20,13 @@ class HistoryScreen extends StatefulWidget {
 /// initState only runs once and won't pick up licenses issued while the
 /// user was on another tab.
 class HistoryScreenState extends State<HistoryScreen> {
-  static const darkBg = Color(0xFF0a0e16);
-  static const darkPanel = Color(0xFF131a29);
-  static const darkBorder = Color(0xFF232e46);
-  static const lightText = Color(0xFFEAEDF5);
-  static const mutedText = Color(0xFF8a93ac);
-  static const cyan = Color(0xFF4fe0c8);
-  static const green = Color(0xFF4fd88a);
+  Color get darkPanel => context.palette.panel;
+  Color get darkBorder => context.palette.border;
+  Color get lightText => context.palette.textPrimary;
+  Color get mutedText => context.palette.textMuted;
+  Color get cyan => context.palette.accent;
+  Color get onCyan => context.palette.onAccent;
+  Color get green => context.palette.accentGreen;
 
   List<IssuedLicenseRecord> _records = [];
   bool _loading = true;
@@ -55,23 +55,15 @@ class HistoryScreenState extends State<HistoryScreen> {
         _records.where((r) => r.method == IssuanceMethod.manual).length;
 
     return Scaffold(
-      backgroundColor: darkBg,
       appBar: AppBar(
-        title: const Text(
-          'Issued licenses',
-          style: TextStyle(color: lightText, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: darkBg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: const IconThemeData(color: lightText),
+        title: const Text('Issued licenses'),
       ),
       body: RefreshIndicator(
         onRefresh: reload,
         backgroundColor: darkPanel,
         color: cyan,
         child: _loading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation<Color>(cyan),
                 ),
@@ -105,12 +97,12 @@ class HistoryScreenState extends State<HistoryScreen> {
                                     Container(
                                       width: 7,
                                       height: 7,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: cyan,
                                         shape: BoxShape.circle,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Color.fromARGB(38, 79, 224, 200),
+                                            color: cyan.withValues(alpha: 0.15),
                                             blurRadius: 6,
                                           ),
                                         ],
@@ -119,7 +111,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                                     const SizedBox(width: spacingSm),
                                     Text(
                                       'QR ',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         color: mutedText,
@@ -128,7 +120,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                                     ),
                                     Text(
                                       '$qrCount',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: lightText,
@@ -154,12 +146,12 @@ class HistoryScreenState extends State<HistoryScreen> {
                                     Container(
                                       width: 7,
                                       height: 7,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: green,
                                         shape: BoxShape.circle,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Color.fromARGB(38, 79, 216, 138),
+                                            color: green.withValues(alpha: 0.15),
                                             blurRadius: 6,
                                           ),
                                         ],
@@ -168,7 +160,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                                     const SizedBox(width: spacingSm),
                                     Text(
                                       'Manual ',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         color: mutedText,
@@ -177,7 +169,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                                     ),
                                     Text(
                                       '$manualCount',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: lightText,
@@ -247,7 +239,7 @@ class HistoryScreenState extends State<HistoryScreen> {
           borderRadius: BorderRadius.circular(controlRadius),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -259,7 +251,7 @@ class HistoryScreenState extends State<HistoryScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: accentColor.withOpacity(0.15),
+                color: accentColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -277,7 +269,7 @@ class HistoryScreenState extends State<HistoryScreen> {
                 children: [
                   Text(
                     '${record.trialDays}-day trial',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                       color: lightText,
@@ -292,10 +284,10 @@ class HistoryScreenState extends State<HistoryScreen> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: accentColor.withOpacity(0.14),
+                          color: accentColor.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: accentColor.withOpacity(0.3),
+                            color: accentColor.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Text(
@@ -322,9 +314,9 @@ class HistoryScreenState extends State<HistoryScreen> {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF8a93ac),
+              color: mutedText,
               size: 20,
             ),
           ],
@@ -348,14 +340,14 @@ class HistoryScreenState extends State<HistoryScreen> {
                 border: Border.all(color: darkBorder),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.receipt_long_rounded,
                 size: 32,
                 color: mutedText,
               ),
             ),
             const SizedBox(height: spacingLg),
-            const Text(
+            Text(
               'No licenses yet',
               style: TextStyle(
                 fontSize: 17,
@@ -367,7 +359,7 @@ class HistoryScreenState extends State<HistoryScreen> {
             Text(
               'Trial licenses you issue will show up here with their full audit trail.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: mutedText,
                 fontWeight: FontWeight.w500,
@@ -383,7 +375,7 @@ class HistoryScreenState extends State<HistoryScreen> {
               label: const Text('Go to Issue tab'),
               style: FilledButton.styleFrom(
                 backgroundColor: cyan,
-                foregroundColor: const Color(0xFF0a0e16),
+                foregroundColor: onCyan,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(controlRadius),
                 ),
