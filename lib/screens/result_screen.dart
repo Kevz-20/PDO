@@ -1,11 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../theme.dart';
 
@@ -23,48 +18,6 @@ class ResultScreen extends StatelessWidget {
   final String? qrString;
   final String? manualCode;
 
-  Future<void> _shareQr(BuildContext context) async {
-    final data = qrString;
-    if (data == null) return;
-    final painter = QrPainter(
-      data: data,
-      version: QrVersions.auto,
-      gapless: true,
-    );
-    final imageData = await painter.toImageData(1024);
-    if (imageData == null) return;
-
-    final dir = await getTemporaryDirectory();
-    final timestamp = issuedAt.toUtc().millisecondsSinceEpoch;
-    final file = File('${dir.path}/license_$timestamp.png');
-    await file.writeAsBytes(imageData.buffer.asUint8List());
-
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile(file.path)],
-      text: 'EMPOWER trial license ($trialDays days)',
-      subject: 'EMPOWER trial license',
-    ));
-  }
-
-  Future<void> _shareManualCode(BuildContext context) async {
-    final code = manualCode;
-    if (code == null) return;
-    await SharePlus.instance.share(ShareParams(
-      text: 'EMPOWER trial license code ($trialDays days): $code',
-      subject: 'EMPOWER trial license',
-    ));
-  }
-
-  void _copyManualCode(BuildContext context) {
-    final code = manualCode;
-    if (code == null) return;
-    Clipboard.setData(ClipboardData(text: code));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      behavior: SnackBarBehavior.floating,
-      content: Text('Code copied'),
-    ));
-  }
-
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -73,7 +26,6 @@ class ResultScreen extends StatelessWidget {
     final lightText = palette.textPrimary;
     final mutedText = palette.textMuted;
     final cyan = palette.accent;
-    final onCyan = palette.onAccent;
     final green = palette.accentGreen;
 
     final isQr = qrString != null;
@@ -378,67 +330,19 @@ class ResultScreen extends StatelessWidget {
               ),
               const SizedBox(height: spacingLg),
 
-              // Action buttons
-              if (isQr) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _shareQr(context),
-                    icon: const Icon(Icons.share_rounded),
-                    label: const Text('Share / Save / Print'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: cyan,
-                      foregroundColor: onCyan,
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(controlRadius),
-                      ),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: lightText,
+                    side: BorderSide(color: darkBorder),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(controlRadius),
                     ),
                   ),
-                ),
-              ] else ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _copyManualCode(context),
-                        icon: const Icon(Icons.copy_rounded),
-                        label: const Text('Copy'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: green,
-                          side: BorderSide(color: darkBorder),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(controlRadius),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: spacingSm),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => _shareManualCode(context),
-                        icon: const Icon(Icons.share_rounded),
-                        label: const Text('Share'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: green,
-                          foregroundColor: palette.onAccentGreen,
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(controlRadius),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: spacingMd),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Back',
-                  style: TextStyle(color: cyan),
+                  child: const Text('Back'),
                 ),
               ),
             ],

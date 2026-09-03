@@ -2,10 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../services/key_storage_service.dart';
 import '../theme.dart';
 import '../widgets/app_bottom_sheet.dart';
+import 'qr_scan_screen.dart';
 
 /// key_id is always 0 for now — the field exists in the payload/storage
 /// layer to support future key rotation (see LicensePayloadCodec docs),
@@ -183,14 +185,60 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           const SizedBox(height: spacingSm),
           Text(
-            'Copy this value now. It will not be shown again unless you export it a second time.',
+            'It will not be shown again unless you export it a second time.',
             style: TextStyle(
               fontSize: 13,
               color: mutedText,
               height: 1.55,
             ),
           ),
+          const SizedBox(height: spacingLg),
+          Text(
+            'SCAN ON THE OTHER DEVICE (RECOMMENDED)',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+              color: cyan,
+            ),
+          ),
+          const SizedBox(height: spacingSm),
+          Text(
+            'Open Import on the other device and scan this — no typing, no transcription mistakes.',
+            style: TextStyle(
+              fontSize: 12,
+              color: mutedText,
+              height: 1.5,
+            ),
+          ),
           const SizedBox(height: spacingMd),
+          Center(
+            child: Container(
+              width: 200,
+              height: 200,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: QrImageView(
+                data: hex,
+                version: QrVersions.auto,
+                gapless: true,
+              ),
+            ),
+          ),
+          const SizedBox(height: spacingLg),
+          Text(
+            'OR COPY THE RAW VALUE',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+              color: mutedText,
+            ),
+          ),
+          const SizedBox(height: spacingSm),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(spacingMd),
@@ -199,36 +247,20 @@ class _SetupScreenState extends State<SetupScreen> {
               border: Border.all(color: darkBorder),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
-                    color: mutedText,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                const SizedBox(height: spacingMd),
-                SelectableText(
-                  hex,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                    color: lightText,
-                    height: 1.5,
-                  ),
-                ),
-              ],
+            child: SelectableText(
+              hex,
+              style: TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 12,
+                color: lightText,
+                height: 1.5,
+              ),
             ),
           ),
           const SizedBox(height: spacingMd),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
+            child: OutlinedButton.icon(
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: hex));
                 Navigator.pop(context);
@@ -243,11 +275,11 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 );
               },
-              icon: const Icon(Icons.copy_rounded),
+              icon: const Icon(Icons.copy_rounded, size: 16),
               label: const Text('Copy'),
-              style: FilledButton.styleFrom(
-                backgroundColor: cyan,
-                foregroundColor: onCyan,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: lightText,
+                side: BorderSide(color: darkBorder),
               ),
             ),
           ),
@@ -431,11 +463,32 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           const SizedBox(height: spacingMd),
           Text(
-            'Paste the 32-byte value exported from another device.',
+            'Scan the QR shown on the exporting device, or paste the value manually.',
             style: TextStyle(
               fontSize: 13,
               color: mutedText,
               height: 1.55,
+            ),
+          ),
+          const SizedBox(height: spacingMd),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () async {
+                final scanned = await Navigator.of(context, rootNavigator: true)
+                    .push<String>(
+                  MaterialPageRoute(
+                    builder: (_) => QrScanScreen(title: title),
+                  ),
+                );
+                if (scanned != null) controller.text = scanned;
+              },
+              icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+              label: const Text('Scan QR code'),
+              style: FilledButton.styleFrom(
+                backgroundColor: cyan,
+                foregroundColor: onCyan,
+              ),
             ),
           ),
           const SizedBox(height: spacingMd),
@@ -446,7 +499,7 @@ class _SetupScreenState extends State<SetupScreen> {
             decoration: InputDecoration(
               labelText: 'Key (32 bytes)',
               labelStyle: TextStyle(color: mutedText),
-              helperText: '64 hex characters, or base64 — paste the value exported from the other PDO device',
+              helperText: '64 hex characters, or base64 — from a scan or pasted manually',
               helperMaxLines: 2,
               filled: true,
               fillColor: darkBg,
@@ -510,7 +563,21 @@ class _SetupScreenState extends State<SetupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Setup'),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Setup'),
+            const SizedBox(height: 2),
+            Text(
+              'Manage signing keys for license issuance',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: cyan.withValues(alpha: 0.75),
+              ),
+            ),
+          ],
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -557,6 +624,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
                 isManualKey: true,
               ),
+              const SizedBox(height: spacingXl),
             ],
           ),
         ),
@@ -581,7 +649,14 @@ class _SetupScreenState extends State<SetupScreen> {
       decoration: BoxDecoration(
         color: darkPanel,
         border: Border.all(color: darkBorder),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       padding: const EdgeInsets.all(spacingLg),
       child: Column(
@@ -592,13 +667,14 @@ class _SetupScreenState extends State<SetupScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.14),
+                  color: iconColor.withValues(alpha: 0.15),
+                  border: Border.all(color: iconColor.withValues(alpha: 0.35)),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: iconColor, size: 19),
+                child: Icon(icon, color: iconColor, size: 20),
               ),
               const SizedBox(width: spacingMd),
               Expanded(
@@ -608,8 +684,8 @@ class _SetupScreenState extends State<SetupScreen> {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: lightText,
                       ),
                     ),
@@ -626,41 +702,54 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
               // Status badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: isConfigured
                       ? cyan.withValues(alpha: 0.14)
                       : darkBorder,
                   border: Border.all(
                     color: isConfigured
-                        ? cyan.withValues(alpha: 0.3)
+                        ? cyan.withValues(alpha: 0.5)
                         : darkBorder,
+                    width: isConfigured ? 1.5 : 1,
                   ),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(
-                  isConfigured ? 'CONFIGURED' : 'NOT CONFIGURED',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                    color: isConfigured ? cyan : mutedText,
-                    fontFamily: 'monospace',
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isConfigured) ...[
+                      Icon(Icons.check_circle_rounded, size: 11, color: cyan),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      isConfigured ? 'CONFIGURED' : 'NOT CONFIGURED',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                        color: isConfigured ? cyan : mutedText,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: spacingLg),
+          const SizedBox(height: spacingMd),
+          Divider(color: darkBorder, height: 1),
+          const SizedBox(height: spacingMd),
 
           // Public key display (Ed25519 only)
           if (publicKeyDisplay != null) ...[
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(spacingMd),
               decoration: BoxDecoration(
                 color: darkBg,
                 border: Border.all(color: darkBorder),
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(14),
               ),
               margin: const EdgeInsets.only(bottom: spacingMd),
               child: Column(
@@ -683,22 +772,26 @@ class _SetupScreenState extends State<SetupScreen> {
                       fontFamily: 'monospace',
                       fontSize: 12,
                       color: lightText,
-                      height: 1.5,
+                      height: 1.7,
+                      letterSpacing: 0.3,
                     ),
                   ),
                   const SizedBox(height: spacingMd),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: FilledButton.icon(
+                    child: OutlinedButton.icon(
                       onPressed: onCopyPublicKey,
-                      icon: const Icon(Icons.copy_rounded, size: 14),
-                      label: const Text('Copy'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: darkBorder,
-                        foregroundColor: mutedText,
+                      icon: Icon(Icons.copy_rounded, size: 14, color: cyan),
+                      label: Text('Copy', style: TextStyle(color: cyan)),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: cyan.withValues(alpha: 0.4)),
+                        backgroundColor: cyan.withValues(alpha: 0.1),
                         padding: const EdgeInsets.symmetric(
                           horizontal: spacingMd,
                           vertical: spacingSm,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                     ),

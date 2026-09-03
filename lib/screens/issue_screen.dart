@@ -36,7 +36,6 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
   Color get mutedText => context.palette.textMuted;
   Color get cyan => context.palette.accent;
   Color get onCyan => context.palette.onAccent;
-  Color get amber => context.palette.accentAmber;
   Color get danger => context.palette.danger;
 
   @override
@@ -200,49 +199,6 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                           ),
                         ],
                       ),
-                      AnimatedCrossFade(
-                        duration: const Duration(milliseconds: 250),
-                        crossFadeState: _method == _Method.manual
-                            ? CrossFadeState.showSecond
-                            : CrossFadeState.showFirst,
-                        firstChild: const SizedBox.shrink(),
-                        secondChild: Padding(
-                          padding: const EdgeInsets.only(top: spacingMd),
-                          child: Container(
-                            padding: const EdgeInsets.all(spacingMd),
-                            decoration: BoxDecoration(
-                              color: amber.withValues(alpha: 0.14),
-                              border: Border.all(
-                                color: amber.withValues(alpha: 0.3),
-                              ),
-                              borderRadius:
-                                  BorderRadius.circular(controlRadius),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.info_outline_rounded,
-                                  size: 18,
-                                  color: amber,
-                                ),
-                                const SizedBox(width: spacingSm),
-                                Expanded(
-                                  child: Text(
-                                    'Manual codes resist casual tampering but are not as cryptographically robust as QR codes. Use only when a camera isn\'t available.',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: mutedText,
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -252,41 +208,80 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                 // Generate button
                 SizedBox(
                   width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: _submitting ? null : _handleGeneratePress,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: cyan,
-                      foregroundColor: onCyan,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(controlRadius),
-                      ),
-                      disabledBackgroundColor: Colors.grey.shade600,
-                    ),
-                    child: _submitting
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(onCyan),
-                                ),
+                  height: 56,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(controlRadius),
+                      color: _submitting ? Colors.grey.shade600 : null,
+                      gradient: _submitting
+                          ? null
+                          : LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color.lerp(cyan, Colors.white, 0.25)!,
+                                cyan,
+                                Color.lerp(cyan, Colors.black, 0.15)!,
+                              ],
+                            ),
+                      boxShadow: _submitting
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: cyan.withValues(alpha: 0.4),
+                                blurRadius: 24,
+                                offset: const Offset(0, 8),
                               ),
-                              const SizedBox(width: spacingSm),
-                              const Text('Generating…'),
                             ],
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.bolt_rounded),
-                              const SizedBox(width: spacingSm),
-                              const Text('Generate license'),
-                            ],
-                          ),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(controlRadius),
+                        onTap: _submitting ? null : _handleGeneratePress,
+                        child: Center(
+                          child: _submitting
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(onCyan),
+                                      ),
+                                    ),
+                                    const SizedBox(width: spacingSm),
+                                    Text(
+                                      'Generating…',
+                                      style: TextStyle(
+                                        color: onCyan,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.bolt_rounded, color: onCyan),
+                                    const SizedBox(width: spacingSm),
+                                    Text(
+                                      'Generate license',
+                                      style: TextStyle(
+                                        color: onCyan,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: spacingXl),
@@ -338,7 +333,8 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                   height: 40,
                   decoration: BoxDecoration(
                     color: cyan.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: cyan.withValues(alpha: 0.35)),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     icon,
@@ -353,16 +349,16 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                     Text(
                       index,
                       style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: mutedText,
-                        letterSpacing: 1.2,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: cyan,
+                        letterSpacing: 1.4,
                       ),
                     ),
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: lightText,
                       ),
@@ -371,6 +367,8 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                 ),
               ],
             ),
+            const SizedBox(height: spacingMd),
+            Divider(color: darkBorder, height: 1),
             const SizedBox(height: spacingMd),
             child,
           ],
@@ -402,8 +400,8 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
             Text(
               '$days',
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
                 color: isSelected ? cyan : lightText,
               ),
             ),
@@ -411,9 +409,9 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
               'DAYS',
               style: TextStyle(
                 fontSize: 9,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? cyan : mutedText,
-                letterSpacing: 0.5,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? cyan.withValues(alpha: 0.8) : mutedText,
+                letterSpacing: 0.8,
               ),
             ),
           ],
@@ -422,76 +420,129 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
     );
   }
 
+  static const _customMin = 1;
+  static const _customMax = 255;
+
+  int get _customValue {
+    final val = int.tryParse(_customDaysController.text.trim());
+    if (val == null) return 45;
+    return val.clamp(_customMin, _customMax);
+  }
+
+  void _adjustCustom(int delta) {
+    final next = (_customValue + delta).clamp(_customMin, _customMax);
+    setState(() {
+      _useCustomDays = true;
+      _customDaysController.text = '$next';
+      _showCustomError = false;
+    });
+  }
+
   Widget _buildCustomInput() {
-    return GestureDetector(
-      onTap: () {
-        setState(() => _useCustomDays = true);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: spacingMd,
-          vertical: spacingSm,
+    final borderColor = _showCustomError
+        ? danger
+        : _useCustomDays
+            ? cyan
+            : darkBorder;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: spacingMd,
+        vertical: spacingSm,
+      ),
+      decoration: BoxDecoration(
+        color: _useCustomDays ? surfaceSunken : Colors.transparent,
+        border: Border.all(
+          color: borderColor,
+          width: _useCustomDays || _showCustomError ? 2 : 1,
         ),
-        decoration: BoxDecoration(
-          color: _useCustomDays ? surfaceSunken : Colors.transparent,
-          border: Border.all(
-            color: _showCustomError
-                ? danger
-                : _useCustomDays
-                    ? cyan
-                    : darkBorder,
-            width: _useCustomDays || _showCustomError ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(controlRadius),
-        ),
-        child: Row(
-          children: [
-            Text(
-              'Custom duration',
-              style: TextStyle(
-                color: _useCustomDays ? lightText : mutedText,
-                fontWeight: FontWeight.w500,
-              ),
+        borderRadius: BorderRadius.circular(controlRadius),
+      ),
+      child: Row(
+        children: [
+          Text(
+            'Custom duration',
+            style: TextStyle(
+              color: _useCustomDays ? lightText : mutedText,
+              fontWeight: FontWeight.w500,
             ),
-            const Spacer(),
-            SizedBox(
-              width: 60,
-              child: TextField(
-                controller: _customDaysController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(3),
-                ],
-                enabled: _useCustomDays,
-                onChanged: (_) => _validateCustomInput(),
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: lightText,
+          ),
+          const Spacer(),
+          Container(
+            decoration: BoxDecoration(
+              color: surfaceSunken,
+              border: Border.all(color: darkBorder),
+              borderRadius: BorderRadius.circular(controlRadius - 4),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _stepperButton(
+                  icon: Icons.remove_rounded,
+                  onTap: () => _adjustCustom(-1),
                 ),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  isDense: true,
-                  hintText: '—',
-                  hintStyle: TextStyle(
-                    color: mutedText,
+                Container(width: 1, height: 22, color: darkBorder),
+                SizedBox(
+                  width: 44,
+                  child: TextField(
+                    controller: _customDaysController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(3),
+                    ],
+                    onTap: () => setState(() => _useCustomDays = true),
+                    onChanged: (_) {
+                      setState(() => _useCustomDays = true);
+                      _validateCustomInput();
+                    },
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: lightText,
+                    ),
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      hintText: '$_customValue',
+                      hintStyle: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: mutedText,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                Container(width: 1, height: 22, color: darkBorder),
+                _stepperButton(
+                  icon: Icons.add_rounded,
+                  onTap: () => _adjustCustom(1),
+                ),
+              ],
             ),
-            const SizedBox(width: spacingSm),
-            Text(
-              'days',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: mutedText,
-              ),
+          ),
+          const SizedBox(width: spacingSm),
+          Text(
+            'days',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: mutedText,
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stepperButton({required IconData icon, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        width: 36,
+        height: 36,
+        child: Icon(icon, size: 18, color: cyan),
       ),
     );
   }
@@ -514,6 +565,15 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(controlRadius),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: cyan.withValues(alpha: 0.22),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Column(
           children: [

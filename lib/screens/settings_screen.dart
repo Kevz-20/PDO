@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import '../services/theme_controller.dart';
 import '../theme.dart';
-import '../widgets/app_bottom_sheet.dart';
 
-/// App-wide preferences: appearance (Light/Dark/System) and the account
-/// session. Its own tab rather than nested in Setup, since Setup is about
-/// signing keys — a different kind of "settings" a PDO shouldn't confuse
-/// with display preferences.
+/// App-wide preferences: appearance (Light/Dark/System). Its own tab rather
+/// than nested in Setup, since Setup is about signing keys — a different
+/// kind of "settings" a PDO shouldn't confuse with display preferences.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.themeController});
 
@@ -19,90 +16,6 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  String? _version;
-
-  @override
-  void initState() {
-    super.initState();
-    PackageInfo.fromPlatform().then((info) {
-      if (!mounted) return;
-      setState(() => _version = 'v${info.version} (${info.buildNumber})');
-    });
-  }
-
-  Future<void> _confirmLogOut() async {
-    final palette = context.palette;
-    final confirmed = await showAppBottomSheet<bool>(
-      context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: palette.danger.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(Icons.logout_rounded, color: palette.danger, size: 19),
-              ),
-              const SizedBox(width: spacingMd),
-              Text(
-                'Log out?',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: palette.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: spacingMd),
-          Text(
-            'You\'ll need to sign back in on this device to issue or view licenses.',
-            style: TextStyle(
-              color: palette.textMuted,
-              fontWeight: FontWeight.w500,
-              height: 1.55,
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: spacingLg),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
-                ),
-              ),
-              const SizedBox(width: spacingSm),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: palette.danger,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: const Text('Log out'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: palette.panel,
-      content: Text('Logged out', style: TextStyle(color: palette.textPrimary)),
-    ));
-  }
-
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -183,52 +96,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-
-            const SizedBox(height: spacingLg),
-            _SectionLabel('ACCOUNT'),
-            const SizedBox(height: spacingSm),
-            _SettingsCard(
-              padding: EdgeInsets.zero,
-              child: Material(
-                type: MaterialType.transparency,
-                clipBehavior: Clip.antiAlias,
-                borderRadius: BorderRadius.circular(16),
-                child: ListTile(
-                  onTap: _confirmLogOut,
-                  leading: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: palette.danger.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(Icons.logout_rounded, color: palette.danger, size: 19),
-                  ),
-                  title: Text(
-                    'Log out',
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                      color: palette.danger,
-                    ),
-                  ),
-                  subtitle: Text(
-                    'End this session on the current device',
-                    style: TextStyle(fontSize: 11.5, color: palette.textMuted),
-                  ),
-                  trailing: Icon(Icons.chevron_right_rounded, color: palette.textMuted),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: spacingXl),
-            Center(
-              child: Text(
-                _version == null ? 'EMPOWER Trial License Issuer' : 'EMPOWER Trial License Issuer • $_version',
-                style: TextStyle(fontSize: 11.5, color: palette.textMuted, fontWeight: FontWeight.w500),
-              ),
-            ),
-            const SizedBox(height: spacingSm),
           ],
         ),
       ),
@@ -259,10 +126,9 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({required this.child, this.padding = const EdgeInsets.all(spacingLg)});
+  const _SettingsCard({required this.child});
 
   final Widget child;
-  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +139,7 @@ class _SettingsCard extends StatelessWidget {
         border: Border.all(color: palette.border),
         borderRadius: BorderRadius.circular(16),
       ),
-      padding: padding,
+      padding: const EdgeInsets.all(spacingLg),
       child: child,
     );
   }

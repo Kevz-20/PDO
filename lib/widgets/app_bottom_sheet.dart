@@ -18,7 +18,9 @@ Future<T?> showAppBottomSheet<T>(
         left: spacingLg,
         right: spacingLg,
         top: spacingSm,
-        bottom: MediaQuery.of(context).viewInsets.bottom + spacingLg,
+        bottom: MediaQuery.of(context).viewInsets.bottom +
+            MediaQuery.of(context).viewPadding.bottom +
+            spacingLg,
       ),
       child: builder(context),
     ),
