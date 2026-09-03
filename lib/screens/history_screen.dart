@@ -330,7 +330,9 @@ class HistoryScreenState extends State<HistoryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${record.trialDays}-day trial',
+                    record.trialDays == 0
+                        ? 'Lifetime license'
+                        : '${record.trialDays}-day trial',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,

@@ -48,7 +48,7 @@ import 'package:cryptography/cryptography.dart';
 /// | field       | bits | notes                                    |
 /// |-------------|------|-------------------------------------------|
 /// | short_ref   | 24   | random reference number, PDO's own lookup only — not security-relevant |
-/// | trial_days  | 8    | 0..255 days                              |
+/// | trial_days  | 8    | 0..255 days; 0 = lifetime (never expires) |
 /// | mac_tag     | 68   | top 68 bits of HMAC-SHA256(key, short_ref \|\| trial_days) |
 class ManualCodeCodec {
   const ManualCodeCodec._();

@@ -29,10 +29,11 @@ class ResultScreen extends StatelessWidget {
     final green = palette.accentGreen;
 
     final isQr = qrString != null;
+    final isLifetime = trialDays == 0;
     final methodLabel = isQr ? 'QR CODE' : 'MANUAL CODE';
     final accentColor = isQr ? cyan : green;
     final expiryDate =
-        issuedAt.add(Duration(days: trialDays));
+        isLifetime ? null : issuedAt.add(Duration(days: trialDays));
 
     return Scaffold(
       appBar: AppBar(
@@ -154,7 +155,7 @@ class ResultScreen extends StatelessWidget {
 
                     // Title and subtitle
                     Text(
-                      '$trialDays-day trial',
+                      isLifetime ? 'Lifetime license' : '$trialDays-day trial',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -206,7 +207,7 @@ class ResultScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(height: spacingSm),
                                       Text(
-                                        '$trialDays days',
+                                        isLifetime ? 'Lifetime' : '$trialDays days',
                                         style: TextStyle(
                                           fontSize: 14.5,
                                           fontWeight: FontWeight.w600,
@@ -279,8 +280,10 @@ class ResultScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(height: spacingSm),
                                       Text(
-                                        DateFormat.yMMMd()
-                                            .format(expiryDate),
+                                        isLifetime
+                                            ? 'Never'
+                                            : DateFormat.yMMMd()
+                                                .format(expiryDate!),
                                         style: TextStyle(
                                           fontSize: 14.5,
                                           fontWeight: FontWeight.w600,

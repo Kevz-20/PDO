@@ -25,6 +25,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
 
   int? _selectedPreset = 60;
   bool _useCustomDays = false;
+  bool _lifetime = false;
   _Method _method = _Method.qr;
   bool _submitting = false;
   bool _showCustomError = false;
@@ -55,6 +56,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
   }
 
   int? get _trialDays {
+    if (_lifetime) return 0;
     if (_useCustomDays) {
       return int.tryParse(_customDaysController.text.trim());
     }
@@ -64,7 +66,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final trialDays = _trialDays;
-    if (trialDays == null || trialDays < 1) return;
+    if (trialDays == null || trialDays < 0) return;
 
     setState(() => _submitting = true);
     try {
@@ -112,6 +114,16 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
     setState(() {
       _selectedPreset = days;
       _useCustomDays = false;
+      _lifetime = false;
+      _customDaysController.clear();
+      _showCustomError = false;
+    });
+  }
+
+  void _setLifetime() {
+    setState(() {
+      _lifetime = true;
+      _useCustomDays = false;
       _customDaysController.clear();
       _showCustomError = false;
     });
@@ -151,19 +163,34 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Preset buttons
-                      Wrap(
-                        spacing: spacingSm,
-                        runSpacing: spacingSm,
-                        children: [
-                          for (final days in _presetTrialDays)
-                            _buildPresetButton(days),
-                        ],
+                      AnimatedOpacity(
+                        duration: const Duration(milliseconds: 200),
+                        opacity: _lifetime ? 0.4 : 1,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Preset buttons
+                            Wrap(
+                              spacing: spacingSm,
+                              runSpacing: spacingSm,
+                              children: [
+                                for (final days in _presetTrialDays)
+                                  _buildPresetButton(days),
+                              ],
+                            ),
+                            const SizedBox(height: spacingMd),
+
+                            // Custom duration input
+                            _buildCustomInput(),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: spacingMd),
+                      Divider(color: darkBorder, height: 1),
+                      const SizedBox(height: spacingMd),
 
-                      // Custom duration input
-                      _buildCustomInput(),
+                      // Lifetime (no-expiry) option
+                      _buildLifetimeOption(),
                     ],
                   ),
                 ),
@@ -378,7 +405,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
   }
 
   Widget _buildPresetButton(int days) {
-    final isSelected = !_useCustomDays && _selectedPreset == days;
+    final isSelected = !_useCustomDays && !_lifetime && _selectedPreset == days;
     return GestureDetector(
       onTap: () => _setPreset(days),
       child: Container(
@@ -433,6 +460,7 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
     final next = (_customValue + delta).clamp(_customMin, _customMax);
     setState(() {
       _useCustomDays = true;
+      _lifetime = false;
       _customDaysController.text = '$next';
       _showCustomError = false;
     });
@@ -490,9 +518,15 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(3),
                     ],
-                    onTap: () => setState(() => _useCustomDays = true),
+                    onTap: () => setState(() {
+                      _useCustomDays = true;
+                      _lifetime = false;
+                    }),
                     onChanged: (_) {
-                      setState(() => _useCustomDays = true);
+                      setState(() {
+                        _useCustomDays = true;
+                        _lifetime = false;
+                      });
                       _validateCustomInput();
                     },
                     textAlign: TextAlign.center,
@@ -543,6 +577,88 @@ class _IssueScreenState extends State<IssueScreen> with TickerProviderStateMixin
         width: 36,
         height: 36,
         child: Icon(icon, size: 18, color: cyan),
+      ),
+    );
+  }
+
+  Widget _buildLifetimeOption() {
+    return GestureDetector(
+      onTap: _lifetime ? () => setState(() => _lifetime = false) : _setLifetime,
+      child: Container(
+        padding: const EdgeInsets.all(spacingMd),
+        decoration: BoxDecoration(
+          color: _lifetime ? cyan.withValues(alpha: 0.12) : surfaceSunken,
+          border: Border.all(
+            color: _lifetime ? cyan : darkBorder,
+            width: _lifetime ? 2 : 1,
+          ),
+          borderRadius: BorderRadius.circular(controlRadius),
+          boxShadow: _lifetime
+              ? [
+                  BoxShadow(
+                    color: cyan.withValues(alpha: 0.22),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: _lifetime ? cyan.withValues(alpha: 0.15) : darkBorder,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.all_inclusive_rounded,
+                color: _lifetime ? cyan : mutedText,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: spacingMd),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Lifetime license',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: lightText,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Never expires — no trial length applies',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: mutedText,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_lifetime)
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: cyan,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check,
+                  size: 14,
+                  color: onCyan,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
